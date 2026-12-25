@@ -1,240 +1,145 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050308">
-<title>Flower Message</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030207"><title>Flower Message</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;padding:20px 16px calc(26px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 42%,#210817 0%,#09050d 55%,#030207 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center}
-main{width:min(100%,520px);display:flex;flex-direction:column;gap:16px}
-header{text-align:center;padding:8px 0}
-h1{font-size:28px;letter-spacing:.5px;margin:0}
-.sub{color:#bca9bd;font-size:13px;margin:6px 0 0}
-.panel{border:1px solid #482039;background:rgba(19,11,24,.94);border-radius:20px;padding:18px;box-shadow:0 16px 50px #0008}
-label{display:block;font-weight:650;margin-bottom:9px}
-textarea{width:100%;min-height:82px;resize:vertical;border-radius:12px;border:1px solid #61304e;background:#09060c;color:white;padding:12px;font:inherit;outline:none}
-textarea:focus{border-color:#ff77b7}
-.hint{font-size:12px;color:#bca9bd;margin:7px 0 0}
-button{width:100%;border:0;border-radius:13px;padding:13px 15px;font:inherit;font-weight:700;cursor:pointer}
-.primary{color:#280d20;background:linear-gradient(100deg,#ff8ec4,#ffd0e8)}
-.secondary{background:#302034;color:#fff;border:1px solid #68415f}
-.stage{display:none;text-align:center}
-.stage.show{display:block;animation:fade .5s ease}
-canvas{width:100%;height:min(88vw,430px);display:block}
-.actions{display:grid;gap:9px}
-.foot{text-align:center;color:#8f7e91;font-size:11px}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-</style>
-</head>
-<body>
-<main>
-<header><h1>Flower Message</h1><p class="sub">Добрые слова, собранные в розу</p></header>
-<section class="panel" id="editor">
-<label for="msg">Текст для розы</label>
-<textarea id="msg" maxlength="180" placeholder="Например: Люблю тебя, ты самая лучшая..."></textarea>
-<p class="hint">Твои слова появятся прямо на лепестках. Если текста мало, он будет повторяться.</p>
-<div style="height:13px"></div>
-<button class="primary" id="go">Раскрыть розу</button>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030207;color:#fff;font-family:system-ui,Arial,sans-serif}
+body{min-height:100svh;display:grid;place-items:center;padding:18px 14px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 43%,#190615 0%,#08040b 55%,#020106 100%)}
+main{width:min(100%,520px);display:flex;flex-direction:column;gap:14px}
+header{text-align:center}h1{font-size:27px;margin:0;letter-spacing:.04em}.tag{color:#bda4b9;font-size:13px;margin:5px 0}
+.panel{border:1px solid #492039;background:rgba(15,8,18,.94);border-radius:19px;padding:17px;box-shadow:0 12px 45px #0008}
+label{display:block;font-weight:650;margin-bottom:8px}textarea{width:100%;min-height:82px;resize:vertical;border-radius:12px;border:1px solid #70405d;background:#09050c;color:#fff;padding:12px;font:inherit;outline:none}textarea:focus{border-color:#ff8bc1}.hint{font-size:12px;color:#bba8b9;margin:7px 0 0}
+button{width:100%;border:0;border-radius:13px;padding:13px 15px;font:inherit;font-weight:700;cursor:pointer}.primary{background:linear-gradient(100deg,#ff80b8,#ffd0e7);color:#2c1022}.secondary{background:#2d1b30;color:#fff;border:1px solid #69415e}
+#show{display:none;text-align:center}#show.visible{display:block;animation:appear .5s ease}
+canvas{display:block;width:100%;height:min(92vw,460px);touch-action:pan-y}
+.actions{display:grid;gap:9px}.note{font-size:11px;color:#89758a;text-align:center}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+</style></head>
+<body><main>
+<header><h1>Flower Message</h1><p class="tag">Послание, превращённое в розу</p></header>
+<section class="panel" id="entry">
+<label for="words">Напиши своё послание</label>
+<textarea id="words" maxlength="160" placeholder="Например: Люблю тебя, ты самая лучшая..."></textarea>
+<p class="hint">Текст станет частью лепестков. Если слов мало, они будут повторяться по всей розе.</p>
+<div style="height:12px"></div><button class="primary" id="start">Создать розу</button>
 </section>
-<section class="panel stage" id="stage">
-<canvas id="rose" aria-label="Роза, составленная из добрых слов"></canvas>
+<section class="panel" id="show">
+<canvas id="flower" aria-label="Объёмная роза из букв и символов"></canvas>
 <div class="actions">
-<button class="primary" id="shareResult">Поделиться розой</button>
-<button class="secondary" id="shareApp">Поделиться приложением</button>
-<button class="secondary" id="again">Создать ещё</button>
-</div>
-</section>
-<p class="foot">Flower Message</p>
+<button class="primary" id="share">Поделиться розой</button>
+<button class="secondary" id="shareapp">Поделиться приложением</button>
+<button class="secondary" id="reset">Создать новую</button>
+</div></section><div class="note">Flower Message</div>
 </main>
 <script>
-const tg=window.Telegram?.WebApp;
-tg?.ready(); tg?.expand();
-
-const canvas=document.getElementById('rose');
-const ctx=canvas.getContext('2d',{alpha:true});
-const editor=document.getElementById('editor');
-const stage=document.getElementById('stage');
-const input=document.getElementById('msg');
-
-let raf=0, startTime=0, dpr=1, reducedMotion=false;
-let artCanvas=null, artCtx=null, revealCanvas=null, revealCtx=null;
-let roseWords='ЛЮБЛЮ ТЕБЯ  ♥  САМАЯ ЛУЧШАЯ  ✿  ТЫ ПРЕКРАСНА  ';
-let customText='';
-
-const defaults=['ЛЮБЛЮ ТЕБЯ','САМАЯ ЛУЧШАЯ','ТЫ ПРЕКРАСНА','ТЫ ЧУДО','УЛЫБАЙСЯ','ОБНИМАЮ','♥','♡','✿','✧'];
-function makeWordLine(text){
-  const cleaned=(text||'').replace(/\s+/g,' ').trim();
-  const pool=cleaned ? [cleaned, ...defaults] : defaults;
-  return (pool.join('   ♥   ')+'   ✿   ').repeat(8);
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const cv=document.getElementById('flower'),g=cv.getContext('2d',{alpha:true});
+const entry=document.getElementById('entry'),show=document.getElementById('show'),input=document.getElementById('words');
+let raf=0,t0=0,dpr=1,phrase='',petals=[],glyphs=[],w=0,h=0,settled=false;
+const palette=[['#74103f','#c51b68','#ff7db6'],['#9b124e','#e52d80','#ffd0e7'],['#b51c62','#f65b9d','#fff0f8'],['#6d174b','#d83a86','#ffb8d7']];
+const good=['ЛЮБЛЮ ТЕБЯ','САМАЯ ЛУЧШАЯ','ТЫ ПРЕКРАСНА','ТЫ ЧУДО','УЛЫБАЙСЯ','ОБНИМАЮ','♥','♡','✿','✧'];
+function makePhrase(){let v=phrase.trim().replace(/\s+/g,' ');return (v?v+'  ♥  ':'')+good.join('   ✧   ')+'   ♥   ';}
+function resize(){
+ const r=cv.getBoundingClientRect();w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,1.5);
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);
 }
-function petalPath(c,x,y,rx,ry,angle){
-  c.save();
-  c.translate(x,y);
-  c.rotate(angle);
-  c.beginPath();
-  c.moveTo(0,ry*.92);
-  c.bezierCurveTo(-rx*1.22,ry*.42,-rx*1.08,-ry*.60,0,-ry);
-  c.bezierCurveTo(rx*1.08,-ry*.60,rx*1.22,ry*.42,0,ry*.92);
-  c.closePath();
-  c.restore();
+function makePetals(){
+ petals=[];let id=0;
+ // Each ring is a layer of overlapping, individually curved petals.
+ const rings=[
+  {n:13,r:68,rx:38,ry:77,y:.0,rot:0},
+  {n:11,r:49,rx:35,ry:72,y:-8,rot:.19},
+  {n:9,r:31,rx:31,ry:63,y:-15,rot:.37},
+  {n:7,r:15,rx:25,ry:50,y:-20,rot:.58},
+  {n:5,r:4,rx:18,ry:37,y:-24,rot:.83}
+ ];
+ rings.forEach((R,ri)=>{for(let i=0;i<R.n;i++){
+  const a=i*Math.PI*2/R.n+R.rot;
+  petals.push({id:id++,a,r:R.r,rx:R.rx,ry:R.ry,yy:R.y,ring:ri,delay:ri*.23+(i/R.n)*.16,shade:palette[(i+ri)%palette.length]});
+ }});
+ petals.sort((a,b)=>a.ring-b.ring);
 }
-function drawPetal(c,x,y,rx,ry,angle,words,shade){
-  c.save();
-  c.translate(x,y);
-  c.rotate(angle);
-  c.beginPath();
-  c.moveTo(0,ry*.92);
-  c.bezierCurveTo(-rx*1.22,ry*.42,-rx*1.08,-ry*.60,0,-ry);
-  c.bezierCurveTo(rx*1.08,-ry*.60,rx*1.22,ry*.42,0,ry*.92);
-  c.closePath();
-  c.clip();
-
-  const grad=c.createLinearGradient(-rx,-ry,rx,ry);
-  grad.addColorStop(0,shade[0]); grad.addColorStop(.52,shade[1]); grad.addColorStop(1,shade[2]);
-  c.fillStyle=grad;c.fillRect(-rx-2,-ry-2,rx*2+4,ry*2+4);
-
-  c.globalAlpha=.88;
-  c.fillStyle='rgba(255,235,246,.88)';
-  c.font=`600 ${Math.max(7,Math.min(10,rx*.19))}px Georgia, serif`;
-  c.textAlign='left';c.textBaseline='middle';
-  const step=Math.max(12,ry*.19);
-  for(let yy=-ry;yy<ry;yy+=step){
-    const shift=(Math.floor((yy+ry)/step)%2)*-rx*.35;
-    c.fillText(words,-rx*1.35+shift,yy,rx*2.7);
-  }
-  c.globalAlpha=1;
-  c.restore();
-
-  // Fine illuminated edge of every petal.
-  c.save();c.translate(x,y);c.rotate(angle);
-  c.beginPath();c.moveTo(0,ry*.92);
-  c.bezierCurveTo(-rx*1.22,ry*.42,-rx*1.08,-ry*.60,0,-ry);
-  c.bezierCurveTo(rx*1.08,-ry*.60,rx*1.22,ry*.42,0,ry*.92);
-  c.strokeStyle='rgba(255,190,224,.48)';c.lineWidth=1.2;c.stroke();c.restore();
+function petalPath(c,rx,ry){
+ c.beginPath();c.moveTo(0,ry*.78);
+ c.bezierCurveTo(-rx*1.35,ry*.42,-rx*1.05,-ry*.72,0,-ry);
+ c.bezierCurveTo(rx*1.05,-ry*.72,rx*1.35,ry*.42,0,ry*.78);c.closePath();
 }
-function buildRose(){
-  const cssW=canvas.clientWidth||360;
-  const cssH=canvas.clientHeight||390;
-  dpr=Math.min(window.devicePixelRatio||1,2);
-  canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-
-  const scale=Math.min(cssW/360,cssH/360)*.94;
-  const W=360,H=360;
-  artCanvas=document.createElement('canvas');
-  artCanvas.width=W*2;artCanvas.height=H*2;
-  artCtx=artCanvas.getContext('2d');
-  artCtx.scale(2,2);
-  const c=artCtx,cx=180,cy=182;
-  const words=makeWordLine(customText);
-  // Back petals, middle petals, then smaller curled petals at the center.
-  const rings=[
-    {n:9,r:67,rx:48,ry:91,phase:-Math.PI/2,sh:['#74103e','#bd1b63','#f15b9b']},
-    {n:8,r:48,rx:43,ry:80,phase:-Math.PI/2+.24,sh:['#a30e51','#e32c7d','#ff8cbd']},
-    {n:7,r:30,rx:35,ry:66,phase:-Math.PI/2+.46,sh:['#c51a68','#f34b98','#ffc0df']},
-    {n:5,r:13,rx:26,ry:49,phase:-Math.PI/2+.70,sh:['#e52d80','#ff75b1','#ffe0ef']}
-  ];
-  // Soft shadow under the bloom.
-  const shadow=c.createRadialGradient(cx,cy+18,5,cx,cy+18,130);
-  shadow.addColorStop(0,'rgba(255,35,130,.26)');shadow.addColorStop(1,'rgba(255,35,130,0)');
-  c.fillStyle=shadow;c.fillRect(20,25,320,310);
-
-  for(let ri=0;ri<rings.length;ri++){
-    const R=rings[ri];
-    for(let i=0;i<R.n;i++){
-      const a=R.phase+i*Math.PI*2/R.n;
-      const x=cx+Math.cos(a)*R.r;
-      const y=cy+Math.sin(a)*R.r*.48;
-      drawPetal(c,x,y,R.rx,R.ry,a*.22,words,R.sh);
-    }
-  }
-  // Tight spiral bud in the middle, also filled with the same words.
-  for(let i=0;i<7;i++){
-    const a=i*Math.PI*2/7;
-    drawPetal(c,cx+Math.cos(a)*7,cy+Math.sin(a)*4,21,39,a*.5,words,
-      ['#f04b98','#ff9bc9','#fff0f8']);
-  }
-  c.beginPath();c.arc(cx,cy,12,0,Math.PI*2);
-  const center=c.createRadialGradient(cx-4,cy-5,1,cx,cy,15);
-  center.addColorStop(0,'#fff0f8');center.addColorStop(.4,'#ffb3d5');center.addColorStop(1,'#c51666');
-  c.fillStyle=center;c.fill();
-  // A few tiny highlights on the silhouette.
-  for(let i=0;i<95;i++){
-    const a=i*2.399,rr=80+Math.sin(i*1.7)*25;
-    const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.63;
-    c.globalAlpha=.22+.3*(.5+.5*Math.sin(i*4));
-    c.fillStyle='#ffe8f4';c.beginPath();c.arc(x,y,.6+(i%3)*.25,0,Math.PI*2);c.fill();
-  }
-  c.globalAlpha=1;
+function drawPetal(p,cx,cy,yaw,progress,now){
+ const ca=Math.cos(p.a+yaw),sa=Math.sin(p.a+yaw);
+ const depth=.56+.44*(.5+.5*Math.sin(p.a+yaw));
+ const x=cx+Math.cos(p.a)*p.r*Math.cos(yaw);
+ const y=cy+Math.sin(p.a)*p.r*.43+Math.cos(p.a)*p.r*Math.sin(yaw)*.11+p.yy;
+ const rx=p.rx*(.68+.32*Math.abs(ca)),ry=p.ry*(.80+.20*depth);
+ const appear=Math.max(0,Math.min(1,(progress-p.delay)/.48));
+ if(appear<=0)return;
+ c.save();c.translate(x,y);c.rotate(p.a*.16+Math.sin(yaw)*.13);c.scale(appear,appear);
+ petalPath(c,rx,ry);c.save();c.clip();
+ const gr=c.createLinearGradient(-rx,-ry,rx,ry);
+ gr.addColorStop(0,p.shade[0]);gr.addColorStop(.52,p.shade[1]);gr.addColorStop(1,p.shade[2]);
+ c.fillStyle=gr;c.fillRect(-rx-2,-ry-2,rx*2+4,ry*2+4);
+ // Thousands of tightly packed tiny text glyphs form the petal surface.
+ const text=makePhrase(),font=Math.max(5.2,Math.min(7.5,rx*.19));
+ c.font=`700 ${font}px ui-monospace,monospace`;c.textBaseline='middle';
+ const line=Math.max(8,ry*.16);
+ for(let yy=-ry;yy<ry;yy+=line){
+  const shift=((Math.floor((yy+ry)/line)%2)*-rx*.43);
+  c.fillStyle=(Math.floor((yy+ry)/line)%4===0)?'rgba(255,244,250,.94)':'rgba(255,218,237,.82)';
+  c.fillText(text,-rx*1.4+shift,yy,rx*2.8);
+ }
+ c.restore();
+ c.globalAlpha=.35+.2*Math.sin(now*.0018+p.id);
+ petalPath(c,rx,ry);c.strokeStyle='#ffd2e9';c.lineWidth=1.05;c.stroke();
+ c.restore();
 }
 function draw(now){
-  const w=canvas.clientWidth,h=canvas.clientHeight;
-  ctx.clearRect(0,0,w,h);
-  const scale=Math.min(w/360,h/360)*.98;
-  const x=(w-360*scale)/2,y=(h-360*scale)/2;
-  const elapsed=(now-startTime)/1000;
-  // Reveal once, then the rose remains completely still.
-  const reveal=Math.min(1,elapsed/2.7);
-  ctx.save();
-  ctx.translate(w/2,h/2);
-  const pulse=1+.006*Math.sin(now*.0008);
-  ctx.scale(scale*pulse,scale*pulse);
-  ctx.translate(-180,-180);
-  ctx.save();
-  ctx.beginPath();
-  const revealHeight=360*reveal;
-  ctx.rect(0,360-revealHeight,360,revealHeight);
-  ctx.clip();
-  ctx.drawImage(artCanvas,0,0,360,360);
-  // Continuous pearly shimmer, without moving or hiding the rose.
-  const shimmerX=45+(Math.sin(now*.00042)+1)*135;
-  const shimmer=ctx.createLinearGradient(shimmerX-75,0,shimmerX+75,360);
-  shimmer.addColorStop(0,'rgba(255,255,255,0)');
-  shimmer.addColorStop(.45,'rgba(255,220,239,.08)');
-  shimmer.addColorStop(.52,'rgba(255,255,255,.25)');
-  shimmer.addColorStop(.60,'rgba(255,220,239,.08)');
-  shimmer.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.globalCompositeOperation='screen';
-  ctx.fillStyle=shimmer;ctx.fillRect(0,0,360,360);
-  ctx.globalCompositeOperation='source-over';
-  ctx.restore();
-  // Subtle sparkles orbit outside the fixed flower.
-  for(let i=0;i<18;i++){
-    const a=i*2.399+now*.00012,r=158+5*Math.sin(now*.0008+i);
-    const sx=180+Math.cos(a)*r,sy=180+Math.sin(a)*r*.72;
-    ctx.globalAlpha=.2+.45*(.5+.5*Math.sin(now*.002+i*2.3));
-    ctx.fillStyle='#ffe6f3';ctx.shadowColor='#ff78b9';ctx.shadowBlur=5;
-    ctx.beginPath();ctx.arc(sx,sy,1+(i%3)*.35,0,Math.PI*2);ctx.fill();
-  }
-  ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.restore();
-  raf=requestAnimationFrame(draw);
+ g.clearRect(0,0,w,h);
+ const elapsed=(now-t0)/1000;
+ const build=Math.min(1,elapsed/3.2);
+ const turn=Math.min(1,Math.max(0,(elapsed-2.8)/6.5));
+ // Smooth turn-in-place; after the intro the rose stays still.
+ const yaw=elapsed<9.3 ? (-.48+turn*Math.PI*2) : -.48+Math.PI*2;
+ const cx=w/2,cy=h*.49,scale=Math.min(w/360,h/360)*.96;
+ g.save();g.translate(cx,cy);g.scale(scale,scale);g.translate(-180,-180);
+ // Deep ambient bloom glow.
+ const glow=g.createRadialGradient(180,175,8,180,175,160);
+ glow.addColorStop(0,'rgba(239,28,119,.24)');glow.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=glow;g.fillRect(0,0,360,360);
+ // Back-to-front petals are built progressively and rotate as one bloom.
+ petals.forEach(p=>drawPetal(p,180,177,yaw,build,now));
+ // Tight, curled center.
+ if(build>.78){
+  const a=Math.min(1,(build-.78)/.22);
+  g.globalAlpha=a;g.beginPath();g.arc(180,177,10,0,Math.PI*2);
+  const cgr=g.createRadialGradient(176,172,1,180,177,12);
+  cgr.addColorStop(0,'#fff');cgr.addColorStop(.45,'#ffb6d7');cgr.addColorStop(1,'#c71968');
+  g.fillStyle=cgr;g.fill();g.globalAlpha=1;
+ }
+ // Slow, soft light sweep continues after the rose has settled.
+ const sweep=(now*.000075)%1, sx=-150+sweep*660;
+ const sh=g.createLinearGradient(sx-65,0,sx+65,360);
+ sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.48,'rgba(255,225,241,.02)');
+ sh.addColorStop(.52,'rgba(255,255,255,.17)');sh.addColorStop(.58,'rgba(255,220,239,.03)');sh.addColorStop(1,'rgba(255,255,255,0)');
+ g.globalCompositeOperation='screen';g.fillStyle=sh;g.fillRect(0,0,360,360);g.globalCompositeOperation='source-over';
+ // Tiny twinkling points around the flower, without the rose disappearing.
+ for(let i=0;i<24;i++){
+  const a=i*2.399+now*.000025,rr=151+5*Math.sin(i*1.7);
+  const xx=180+Math.cos(a)*rr,yy=177+Math.sin(a)*rr*.68;
+  g.globalAlpha=.13+.35*(.5+.5*Math.sin(now*.0015+i*2.1));
+  g.fillStyle='#ffe9f4';g.shadowColor='#ff6ead';g.shadowBlur=6;
+  g.beginPath();g.arc(xx,yy,.65+(i%3)*.35,0,Math.PI*2);g.fill();
+ }
+ g.globalAlpha=1;g.shadowBlur=0;g.restore();g.restore();
+ raf=requestAnimationFrame(draw);
 }
-function startAnimation(){
-  cancelAnimationFrame(raf);
-  buildRose();
-  startTime=performance.now();
-  raf=requestAnimationFrame(draw);
+function begin(){
+ phrase=input.value;resize();makePetals();cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(draw);
 }
-function appUrl(){return 'https://t.me/flowermessagebot?startapp';}
-function share(text){
-  const url=appUrl();
-  const link='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
-  if(tg?.openTelegramLink)tg.openTelegramLink(link);else window.open(link,'_blank');
-}
-document.getElementById('go').addEventListener('click',()=>{
-  customText=input.value.trim();
-  editor.style.display='none';stage.classList.add('show');
-  requestAnimationFrame(startAnimation);
-  tg?.HapticFeedback?.notificationOccurred('success');
-});
-document.getElementById('again').addEventListener('click',()=>{
-  cancelAnimationFrame(raf);stage.classList.remove('show');editor.style.display='block';input.focus();
-});
-document.getElementById('shareApp').addEventListener('click',()=>share('Создай розу из добрых слов в Flower Message 🌹'));
-document.getElementById('shareResult').addEventListener('click',()=>share('🌹 Роза из добрых слов. Создай свою в Flower Message:'));
-window.addEventListener('resize',()=>{if(stage.classList.contains('show'))startAnimation();});
-</script>
-</body></html>
+document.getElementById('start').onclick=()=>{entry.style.display='none';show.classList.add('visible');requestAnimationFrame(begin);tg?.HapticFeedback?.impactOccurred('light');};
+document.getElementById('reset').onclick=()=>{cancelAnimationFrame(raf);show.classList.remove('visible');entry.style.display='block';input.focus();};
+window.addEventListener('resize',()=>{if(show.classList.contains('visible'))resize();});
+function share(text){const u='https://t.me/flowermessagebot?startapp';const s='https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(text);if(tg?.openTelegramLink)tg.openTelegramLink(s);else window.open(s,'_blank');}
+document.getElementById('share').onclick=()=>share('🌹 Посмотри на мою розу из добрых слов!');
+document.getElementById('shareapp').onclick=()=>share('Создай свою розу в Flower Message 🌹');
+</script></body></html>
